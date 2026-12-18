@@ -1,0 +1,17 @@
+# Task 1 - Ecosystem map as code (open motor insurance, SAA / CAAR)
+keystone:
+  name: Insurance company (SAA / CAAR)
+  assets: [insured_customer_base, claims_history, pricing_capability, insurance_license]
+  role: defines access rules through the API Gateway, not the content of partner contributions
+niche_players:
+  upstream:            # INBOUND: they bring something to the insurer
+    - {name: InsurTech startups,  flow: AI damage-assessment API, format: REST/JSON}
+    - {name: Car makers,          flow: Telematics data feed,     format: MQTT/REST async}
+    - {name: Automotive experts,  flow: Expert reports,           format: REST/JSON + PDF}
+  downstream:          # OUTBOUND: the insurer exposes a service to them
+    - {name: Garages,             flow: Repair-order / claim declaration API, format: REST + webhooks}
+    - {name: Banks,               flow: Insurance certificate API,           format: REST/JSON}
+    - {name: Platforms (Ouedkniss), flow: Instant-quote API,                 format: REST/JSON}
+rules:
+  - equal access for competing partners (same quotas per tier)
+  - every flow goes through the Gateway; the Core is never exposed

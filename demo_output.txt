@@ -1,0 +1,15 @@
+1 normal call:
+200  {"quoteId":"12f6360d-dfd4-410a-9cd5-1629db7526cd","annualPremium":68000.0,"currency":"DZD","validUntil":"2026-12-19T19:59:28Z","subscriptionUrl":"https://insurer.dz/subscribe/92bc1521-7b10-473a-b83e-d35f4f126f21"}
+2 no token:
+401  {"detail":"missing token"}
+3 no consent:
+{"detail":"consent missing or invalid"}  403
+4 third counted call (quota = 3/min per partner):
+200  {"quoteId":"3a600f26-9a7c-4172-bcdd-9ad0765f47b9","annualPremium":68000.0,"currency":"DZD","validUntil":"2026-12-19T19:59:28Z","subscriptionUrl":"https://insurer.dz/subscribe/a25a189a-8d0d-42dd-8466-687c0520de03"}
+5 fourth call -> quota exceeded:
+429  {"detail":"quota exceeded"}
+
+--- processing register ---
+{"ts": 1797623968, "partner": "garage-001", "endpoint": "/quotes/auto", "data_categories": ["vehicle", "age_bracket", "wilaya"], "purpose": "motor quote", "consent_ref": "473a05c09deb", "transfer_abroad": false, "datacenter": "DZ", "status": 200}
+{"ts": 1797623968, "partner": "garage-001", "endpoint": "/quotes/auto", "data_categories": [], "purpose": "motor quote", "consent_ref": "2f05d4b689d2", "transfer_abroad": false, "datacenter": "DZ", "status": 403}
+{"ts": 1797623968, "partner": "garage-001", "endpoint": "/quotes/auto", "data_categories": ["vehicle", "age_bracket", "wilaya"], "purpose": "motor quote", "consent_ref": "473a05c09deb", "transfer_abroad": false, "datacenter": "DZ", "status": 200}

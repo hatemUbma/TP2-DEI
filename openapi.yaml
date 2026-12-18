@@ -1,0 +1,68 @@
+openapi: 3.0.3
+info: {title: Auto Quote API, version: 1.0.0, description: Instant motor quote exposed to approved partners}
+servers: [{url: https://api.insurer.dz}]
+paths:
+  /quotes/auto:
+    post:
+      summary: Request an instant motor insurance quote
+      security: [{oauth2: [quote:write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/QuoteRequest'}
+            example:
+              coverage: TOUS_RISQUES
+              vehicle: {registrationYear: 2019, brand: Renault, model: Symbol, fiscalPower: 6}
+              driver: {ageBracket: 26-35, licenseYears: 6, wilaya: Annaba}
+              consent_token: c0ns3nt-9f1e
+      responses:
+        '200':
+          description: Quote computed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/QuoteResponse'}
+        '401': {description: Missing or invalid token}
+        '403': {description: Scope not granted or consent missing}
+        '429':
+          description: Quota exceeded
+          headers:
+            Retry-After: {schema: {type: integer}, description: Seconds to wait}
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: /oauth/token
+          scopes: {quote:write: Request quotes}
+  schemas:
+    QuoteRequest:
+      type: object
+      required: [coverage, vehicle, driver, consent_token]
+      properties:
+        coverage: {type: string, enum: [TIERS, TOUS_RISQUES]}
+        vehicle:
+          type: object
+          required: [registrationYear, brand, model, fiscalPower]
+          properties:
+            registrationYear: {type: integer}
+            brand: {type: string}
+            model: {type: string}
+            fiscalPower: {type: integer}
+        driver:
+          type: object
+          required: [ageBracket, licenseYears, wilaya]
+          properties:
+            ageBracket: {type: string, enum: [18-25, 26-35, 36-50, 51+]}
+            licenseYears: {type: integer}
+            wilaya: {type: string}
+        consent_token: {type: string, description: Proof of the customer's express consent (Law 18-07)}
+    QuoteResponse:
+      type: object
+      properties:
+        quoteId: {type: string, format: uuid}
+        annualPremium: {type: number}
+        currency: {type: string, example: DZD}
+        validUntil: {type: string, format: date-time}
+        subscriptionUrl: {type: string, format: uri}
